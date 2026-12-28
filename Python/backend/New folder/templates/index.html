@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catering Management Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --primary-dark: #e85a24;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #2b2d42;
+            --border-color: #e9ecef;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            padding: 40px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .welcome-screen { text-align: center; }
+        .icon-badge { font-size: 60px; margin-bottom: 15px; }
+
+        h1 { font-size: 26px; margin-bottom: 8px; }
+        p.subtitle { color: #6c757d; font-size: 14px; margin-bottom: 25px; }
+
+        .info-card {
+            background: #fff5f2;
+            border: 1px dashed var(--primary-color);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover { background: var(--primary-dark); }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #495057; }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f1f3f5;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            padding: 8px 12px;
+            font-size: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        .total-badge {
+            background: #2b2d42;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .table-wrapper {
+            max-height: 420px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background-color: #2b2d42;
+            color: #ffffff;
+            padding: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        
+        tr.disabled-row {
+            opacity: 0.4;
+            background-color: #f1f3f5 !important;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen" class="screen active welcome-screen">
+        <div class="icon-badge">🍱</div>
+        <h1>Catering Management System</h1>
+        <p class="subtitle">Customizable Thali & Sweet Calculator</p>
+
+        <div class="info-card">
+            <h4>📋 Features:</h4>
+            <ul style="margin-left: 20px; font-size: 14px; color: #4a5568;">
+                <li>Standard Base: <strong>1,000 Guests</strong></li>
+                <li><strong>Select / Deselect Items:</strong> Choose only the items required for your menu.</li>
+                <li>Dynamic total weight updates automatically based on selected items.</li>
+                <li>PDF Export includes only your selected items.</li>
+            </ul>
+        </div>
+
+        <button class="btn" onclick="showCalculator()">🚀 Get Started</button>
+    </div>
+
+    <!-- CALCULATOR SCREEN -->
+    <div id="calculator-screen" class="screen">
+        <div class="calc-header">
+            <h2>Select & Calculate Items</h2>
+            <button class="btn btn-secondary" onclick="showWelcome()">⬅️ Back</button>
+        </div>
+
+        <div class="input-group">
+            <label>Guests (लोगों की संख्या):</label>
+            <input type="number" id="people-input" value="1000" min="1" oninput="fetchCalculations()">
+        </div>
+
+        <!-- TOTAL WEIGHT DISPLAY -->
+        <div class="total-badge">
+            <span>⚖️ चयनित सामान का कुल वजन (Total Weight):</span>
+            <span id="total-weight-display">0 kg</span>
+        </div>
+
+        <div class="table-toolbar">
+            <span style="font-size: 13px; color: #6c757d;">Tick items to include in calculation and PDF</span>
+            <div>
+                <button class="btn btn-secondary btn-sm" onclick="toggleAllCheckboxes(true)">Select All</button>
+                <button class="btn btn-secondary btn-sm" onclick="toggleAllCheckboxes(false)">Deselect All</button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 8%; text-align: center;">Select</th>
+                        <th style="width: 10%;">क्रमांक</th>
+                        <th style="width: 52%;">सामान (Item)</th>
+                        <th style="width: 30%;">मात्रा (Quantity)</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                </tbody>
+            </table>
+        </div>
+
+        <form action="/download-pdf" method="POST" id="pdf-form">
+            <input type="hidden" name="people" id="pdf-people-val" value="1000">
+            <input type="hidden" name="selected_items_json" id="pdf-selected-json" value="[]">
+            <button type="submit" class="btn">📄 Download Selected Items PDF</button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    let isInitialLoad = true;
+
+    function showCalculator() {
+        document.getElementById('welcome-screen').classList.remove('active');
+        document.getElementById('calculator-screen').classList.add('active');
+        fetchCalculations();
+    }
+
+    function showWelcome() {
+        document.getElementById('calculator-screen').classList.remove('active');
+        document.getElementById('welcome-screen').classList.add('active');
+    }
+
+    function getSelectedKeys() {
+        const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    function fetchCalculations() {
+        const people = document.getElementById('people-input').value || 1000;
+        document.getElementById('pdf-people-val').value = people;
+
+        const formData = new FormData();
+        formData.append('people', people);
+
+        if (!isInitialLoad) {
+            formData.append('is_filter', 'true');
+            const selectedKeys = getSelectedKeys();
+            selectedKeys.forEach(key => formData.append('selected_items', key));
+            document.getElementById('pdf-selected-json').value = JSON.stringify(selectedKeys);
+        }
+
+        fetch('/calculate', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            document.getElementById('total-weight-display').innerText = data.total_kg;
+
+            const activeSelectedKeys = [];
+
+            data.data.forEach(row => {
+                if (row.selected) activeSelectedKeys.push(row.key);
+
+                const tr = document.createElement('tr');
+                if (!row.selected) tr.classList.add('disabled-row');
+
+                tr.innerHTML = `
+                    <td style="text-align: center;">
+                        <input type="checkbox" class="item-checkbox" value="${row.key}" ${row.selected ? 'checked' : ''} onchange="onCheckboxChange()">
+                    </td>
+                    <td>${row.index}</td>
+                    <td><strong>${row.item}</strong></td>
+                    <td>${row.quantity}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            if (isInitialLoad) {
+                document.getElementById('pdf-selected-json').value = JSON.stringify(activeSelectedKeys);
+                isInitialLoad = false;
+            }
+        });
+    }
+
+    function onCheckboxChange() {
+        fetchCalculations();
+    }
+
+    function toggleAllCheckboxes(selectAll) {
+        const checkboxes = document.querySelectorAll('.item-checkbox');
+        checkboxes.forEach(cb => cb.checked = selectAll);
+        fetchCalculations();
+    }
+</script>
+
+</body>
+</html>
